@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE WORLD - FINAL AUDIO EDITION</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        @font-face { font-family: 'DungGeunMo'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff'); }
+        :root { --bg: #050a14; --panel: rgba(0, 0, 0, 0.9); --text: #fff; --accent: #ff79c6; --sub: #8be9fd; }
+        body.theme-korea { --bg: #050a14; --accent: #e63946; --sub: #457b9d; }
+        body.theme-japan { --bg: #1a0f0f; --accent: #ff4d6d; --sub: #ffb3c1; }
+        body.theme-usa { --bg: #010b13; --accent: #ee9b00; --sub: #00bbf9; }
+
+        body { margin: 0; background-color: var(--bg); color: var(--text); font-family: 'DungGeunMo', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; transition: 0.5s; overflow-x: hidden; }
+        .bg-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; display: none; pointer-events: none; }
+        body.theme-korea #bg-korea, body.theme-japan #bg-japan, body.theme-usa #bg-usa { display: block; }
+
+        /* 배경 애니메이션들 */
+        .palace { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); font-size: 200px; opacity: 0.2; }
+        .shooting-star { position: absolute; width: 2px; height: 2px; background: #fff; animation: shoot 3s linear infinite; opacity: 0; }
+        @keyframes shoot { 0% { transform: translate(100vw, 0) rotate(-45deg) scaleX(0); opacity: 1; } 30% { transform: translate(50vw, 50vh) rotate(-45deg) scaleX(20); opacity: 1; } 50% { opacity: 0; } }
+        .sakura { position: absolute; color: #ffb3c1; animation: fall 5s linear infinite; top: -10%; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(540deg) translateX(50px); } }
+        .aurora { position: absolute; width: 200%; height: 60%; background: linear-gradient(90deg, transparent, #00f5d4, #9b5de5, transparent); filter: blur(40px); opacity: 0.4; animation: wave 8s ease-in-out infinite alternate; }
+        @keyframes wave { from { transform: translateX(-20%) skewX(-10deg); } to { transform: translateX(0%) skewX(10deg); } }
+        .statue { position: absolute; right: 50px; bottom: 0; font-size: 250px; opacity: 0.1; }
+
+        .header-title { font-family: 'Press Start 2P'; font-size: 2.5rem; margin: 40px 0; color: var(--accent); text-shadow: 4px 4px 0 #000; cursor: pointer; }
+        .container { width: 90%; max-width: 800px; background: var(--panel); border: 4px solid var(--text); padding: 30px; box-shadow: 10px 10px 0 var(--sub); text-align: center; position: relative; }
+        .screen { display: none; } .screen.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .btn, input { border: 3px solid var(--text); background: transparent; padding: 12px; color: var(--text); font-family: 'DungGeunMo'; font-size: 1rem; cursor: pointer; box-shadow: 4px 4px 0 var(--text); margin: 8px; transition: 0.2s; }
+        .btn:hover { transform: translate(2px, 2px); box-shadow: none; background: var(--accent); color: #000; }
+        .back-btn { position: absolute; top: 10px; left: 10px; font-size: 0.8rem; border-color: var(--sub); color: var(--sub); }
+        .exit-btn { background: #ff4d6d !important; color: white !important; margin-top: 20px; }
+        input { width: 70%; border-color: var(--sub); }
+        .record-txt { font-size: 0.75rem; color: var(--sub); margin-bottom: 15px; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body class="theme-korea">
+
+    <div id="bg-korea" class="bg-layer"><div class="palace">🏯</div><div id="stars"></div></div>
+    <div id="bg-japan" class="bg-layer"></div>
+    <div id="bg-usa" class="bg-layer"><div class="aurora"></div><div class="statue">🗽</div></div>
+
+    <h1 class="header-title" onclick="goHome()">THE WORLD</h1>
+
+    <div class="container">
+        <!-- 홈 화면 -->
+        <div id="screen-home" class="screen active">
+            <div style="margin-bottom: 20px;">
+                <button class="btn" onclick="setTheme('korea')">🇰🇷 KOREA</button>
+                <button class="btn" onclick="setTheme('japan')">🇯🇵 JAPAN</button>
+                <button class="btn" onclick="setTheme('usa')">🇺🇸 USA</button>
+            </div>
+            <button class="btn" onclick="showScreen('quiz')">🎮 나라 지식 퀴즈</button><br>
+            <button class="btn" onclick="showScreen('time')">🌏 80개국 실시간 시간</button><br>
+            <button class="btn" onclick="showScreen('look')">👕 나라별 유행 코디</button>
+        </div>
+
+        <!-- 퀴즈 화면 -->
+        <div id="screen-quiz" class="screen">
+            <button class="btn back-btn" onclick="goHome()">← 뒤로가기</button>
+            <h2 style="color:var(--accent); margin-top: 30px;">NATION QUIZ</h2>
+            <div id="quiz-menu">
+                <div id="best-display" class="record-txt">기록 로딩 중...</div>
+                <button class="btn" onclick="startQuiz('식물')">🌿 식물</button>
+                <button class="btn" onclick="startQuiz('축구선수')">⚽ 축구</button>
+                <button class="btn" onclick="startQuiz('자동차')">🚗 자동차</button>
+                <button class="btn" onclick="startQuiz('음식')">🍕 음식</button>
+            </div>
+            <div id="quiz-play" style="display:none;">
+                <div id="timer" style="font-family:'Press Start 2P'; font-size: 0.8rem;">TIME: 0.0s</div>
+                <div id="q-txt" style="font-size: 2.5rem; margin: 20px 0; color: var(--sub);">READY?</div>
+                <div id="q-options" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;"></div>
+                <button class="btn exit-btn" onclick="exitQuiz()">🏳️ 중도 포기</button>
+            </div>
+        </div>
+
+        <!-- 시간 및 코디 화면 (데이터 유지) -->
+        <div id="screen-time" class="screen">
+            <button class="btn back-btn" onclick="goHome()">← 뒤로가기</button>
+            <h2 style="color:var(--sub); margin-top: 30px;">WORLD CLOCK</h2>
+            <input type="text" id="time-input" list="country-list" placeholder="나라 이름을 입력하세요">
+            <datalist id="country-list"></datalist>
+            <button class="btn" onclick="getTime()">시간 스캔</button>
+            <div id="time-res" style="margin-top:20px; font-size: 3rem; border: 2px dashed var(--sub); padding: 20px;">00:00:00</div>
+        </div>
+
+        <div id="screen-look" class="screen">
+            <button class="btn back-btn" onclick="goHome()">← 뒤로가기</button>
+            <h2 style="color:var(--accent); margin-top: 30px;">GLOBAL LOOK</h2>
+            <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;">
+                <button class="btn" onclick="getStyle('korea')">🇰🇷</button><button class="btn" onclick="getStyle('france')">🇫🇷</button>
+                <button class="btn" onclick="getStyle('japan')">🇯🇵</button><button class="btn" onclick="getStyle('usa')">🇺🇸</button>
+                <button class="btn" onclick="getStyle('uk')">🇬🇧</button><button class="btn" onclick="getStyle('italy')">🇮🇹</button>
+                <button class="btn" onclick="getStyle('china')">🇨🇳</button><button class="btn" onclick="getStyle('brazil')">🇧🇷</button>
+                <button class="btn" onclick="getStyle('sweden')">🇸🇪</button><button class="btn" onclick="getStyle('turkey')">🇹🇷</button>
+            </div>
+            <div id="style-res" style="border: 2px dashed var(--accent); margin-top:20px; padding:20px;">정보를 보려면 국기를 클릭하세요.</div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. 효과음 시스템 (Web Audio API) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playBeep(freq, duration) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.value = freq;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            osc.stop(audioCtx.currentTime + duration);
+        }
+        const soundOK = () => playBeep(880, 0.1);  // 정답: 높은 도
+        const soundNO = () => playBeep(220, 0.2);  // 오답: 낮은 라
+
+        // --- 2. 모든 데이터 (시간 80개국 / 퀴즈 24개 / 코디 10개) ---
+        const timeData = { "대한민국": "Asia/Seoul", "일본": "Asia/Tokyo", "중국": "Asia/Shanghai", "홍콩": "Asia/Hong_Kong", "대만": "Asia/Taipei", "베트남": "Asia/Ho_Chi_Minh", "태국": "Asia/Bangkok", "싱가포르": "Asia/Singapore", "인도": "Asia/Kolkata", "필리핀": "Asia/Manila", "말레이시아": "Asia/Kuala_Lumpur", "인도네시아": "Asia/Jakarta", "카자흐스탄": "Asia/Almaty", "우즈베키스탄": "Asia/Tashkent", "파키스탄": "Asia/Karachi", "방글라데시": "Asia/Dhaka", "몽골": "Asia/Ulaanbaatar", "캄보디아": "Asia/Phnom_Penh", "스리랑카": "Asia/Colombo", "미얀마": "Asia/Yangon", "영국": "Europe/London", "프랑스": "Europe/Paris", "독일": "Europe/Berlin", "이탈리아": "Europe/Rome", "스페인": "Europe/Madrid", "네덜란드": "Europe/Amsterdam", "벨기에": "Europe/Brussels", "스위스": "Europe/Zurich", "오스트리아": "Europe/Vienna", "스웨덴": "Europe/Stockholm", "노르웨이": "Europe/Oslo", "덴마크": "Europe/Copenhagen", "핀란드": "Europe/Helsinki", "러시아": "Europe/Moscow", "폴란드": "Europe/Warsaw", "그리스": "Europe/Athens", "튀르키예": "Europe/Istanbul", "체코": "Europe/Prague", "포르투갈": "Europe/Lisbon", "헝가리": "Europe/Budapest", "아일랜드": "Europe/Dublin", "루마니아": "Europe/Bucharest", "우크라이나": "Europe/Kyiv", "불가리아": "Europe/Sofia", "크로아티아": "Europe/Zagreb", "미국": "America/New_York", "캐나다": "America/Toronto", "멕시코": "America/Mexico_City", "브라질": "America/Sao_Paulo", "아르헨티나": "America/Argentina/Buenos_Aires", "칠레": "America/Santiago", "콜롬비아": "America/Bogota", "페루": "America/Lima", "쿠바": "America/Havana", "베네수엘라": "America/Caracas", "자메이카": "America/Jamaica", "파나마": "America/Panama", "호주": "Australia/Sydney", "뉴질랜드": "Pacific/Auckland", "피지": "Pacific/Fiji", "이집트": "Africa/Cairo", "남아공": "Africa/Johannesburg", "나이지리아": "Africa/Lagos", "케냐": "Africa/Nairobi", "모로코": "Africa/Casablanca", "에티오피아": "Africa/Addis_Ababa", "가나": "Africa/Accra", "알제리": "Africa/Algiers", "사우디아라비아": "Asia/Riyadh", "아랍에미리트": "Asia/Dubai", "이스라엘": "Asia/Jerusalem", "카타르": "Asia/Qatar", "쿠웨이트": "Asia/Kuwait", "요르단": "Asia/Amman", "이라크": "Asia/Baghdad", "이란": "Asia/Tehran", "레바논": "Asia/Beirut" };
+        const quizData = { "식물": [{n:"한국", a:"무궁화"},{n:"일본", a:"벚꽃"},{n:"네덜란드", a:"튤립"},{n:"캐나다", a:"단풍나무"},{n:"영국", a:"장미"},{n:"호주", a:"아카시아"}], "축구선수": [{n:"한국", a:"손흥민"},{n:"아르헨티나", a:"메시"},{n:"브라질", a:"네이마르"},{n:"프랑스", a:"음바페"},{n:"포르투갈", a:"호날두"},{n:"노르웨이", a:"홀란드"}], "자동차": [{n:"독일", a:"벤츠"},{n:"이탈리아", a:"페라리"},{n:"미국", a:"테슬라"},{n:"한국", a:"현대"},{n:"영국", a:"벤틀리"},{n:"스웨덴", a:"볼보"}], "음식": [{n:"이탈리아", a:"피자"},{n:"일본", a:"라멘"},{n:"한국", a:"비빔밥"},{n:"멕시코", a:"타코"},{n:"베트남", a:"쌀국수"},{n:"중국", a:"마라탕"}] };
+        const styles = { korea: {n:"한국", l:"고프코어", t:"바람막이"}, france: {n:"프랑스", l:"프렌치 시크", t:"스카프"}, japan: {n:"일본", l:"워크웨어", t:"레이어드"}, usa: {n:"미국", l:"올드머니", t:"폴로셔츠"}, uk: {n:"영국", l:"테일러링", t:"체크자켓"}, italy: {n:"이탈리아", l:"스프레차투라", t:"화려한셔츠"}, china: {n:"중국", l:"모던 치파오", t:"전통자수"}, brazil: {n:"브라질", l:"트로피컬", t:"패턴원피스"}, sweden: {n:"스웨덴", l:"미니멀리즘", t:"무채색"}, turkey: {n:"튀르키예", l:"에스닉", t:"패턴액세서리"} };
+
+        let currentIdx = 0, currentCat = '', startTime, quizInt, clockInt;
+
+        // --- 3. 로직 함수 ---
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + id).classList.add('active');
+            if(id === 'quiz') updateBestDisplay();
+        }
+        function goHome() { exitQuiz(); showScreen('home'); }
+        function setTheme(t) { document.body.className = 'theme-' + t; t==='korea'?spawnStars():null; t==='japan'?spawnSakura():null; }
+
+        function startQuiz(cat) {
+            currentCat = cat; currentIdx = 0;
+            document.getElementById('quiz-menu').style.display = 'none';
+            document.getElementById('quiz-play').style.display = 'block';
+            startTime = Date.now();
+            quizInt = setInterval(() => { document.getElementById('timer').innerText = `TIME: ${((Date.now()-startTime)/1000).toFixed(1)}s`; }, 100);
+            showQ();
+        }
+        function showQ() {
+            const d = quizData[currentCat][currentIdx];
+            document.getElementById('q-txt').innerText = d.n;
+            const opts = [d.a, ...quizData[currentCat].filter(v=>v.a!==d.a).map(v=>v.a).sort(()=>Math.random()-0.5).slice(0,3)].sort(()=>Math.random()-0.5);
+            const container = document.getElementById('q-options'); container.innerHTML = '';
+            opts.forEach(o => {
+                const b = document.createElement('button'); b.className = 'btn'; b.innerText = o;
+                b.onclick = () => {
+                    if(o === d.a) { soundOK(); currentIdx++; currentIdx < quizData[currentCat].length ? showQ() : finishQuiz(); }
+                    else { soundNO(); }
+                };
+                container.appendChild(b);
+            });
+        }
+        function finishQuiz() {
+            clearInterval(quizInt);
+            const finalTime = parseFloat(((Date.now() - startTime) / 1000).toFixed(1));
+            const best = localStorage.getItem('best_' + currentCat);
+            if(!best || finalTime < parseFloat(best)) { localStorage.setItem('best_' + currentCat, finalTime); alert(`NEW RECORD! ${finalTime}s`); }
+            else { alert(`FINISH! ${finalTime}s`); }
+            exitQuiz();
+        }
+        function exitQuiz() { clearInterval(quizInt); document.getElementById('quiz-menu').style.display = 'block'; document.getElementById('quiz-play').style.display = 'none'; updateBestDisplay(); }
+        
+        function updateBestDisplay() {
+            let txt = "🏆 ";
+            ['식물', '축구선수', '자동차', '음식'].forEach(c => {
+                const b = localStorage.getItem('best_' + c);
+                txt += `${c}:${b?b+'s':'미도전'}  `;
+            });
+            document.getElementById('best-display').innerText = txt;
+        }
+
+        function getTime() {
+            const c = document.getElementById('time-input').value;
+            const z = timeData[c];
+            if(z) { if(clockInt) clearInterval(clockInt); clockInt = setInterval(() => { document.getElementById('time-res').innerText = new Date().toLocaleTimeString("ko-KR", {timeZone: z, hour12: false}); }, 1000); }
+        }
+        function getStyle(n) { const d = styles[n]; document.getElementById('style-res').innerHTML = `<h3 style="color:var(--sub)">📍 ${d.n}</h3><p>"${d.l}" - ${d.t}</p>`; }
+        
+        // 배경 효과
+        function spawnStars() { const c = document.getElementById('stars'); c.innerHTML = ''; for(let i=0; i<8; i++) { const s = document.createElement('div'); s.className = 'shooting-star'; s.style.left = Math.random()*100+'vw'; s.style.top = Math.random()*50+'vh'; s.style.animationDelay = Math.random()*5+'s'; c.appendChild(s); } }
+        function spawnSakura() { const c = document.getElementById('bg-japan'); c.innerHTML = ''; for(let i=0; i<25; i++) { const p = document.createElement('div'); p.className = 'sakura'; p.innerText = '🌸'; p.style.left = Math.random()*100+'vw'; p.style.animationDuration = (Math.random()*3+2)+'s'; c.appendChild(p); } }
+        
+        window.onload = () => {
+            const dl = document.getElementById('country-list');
+            Object.keys(timeData).sort().forEach(c => { const o = document.createElement('option'); o.value = c; dl.appendChild(o); });
+            spawnStars();
+            updateBestDisplay();
+        }
+    </script>
+</body>
+</html>
